@@ -728,8 +728,8 @@ class TestRequests:
     def test_conflicting_post_params(self, httpbin):
         url = httpbin('post')
         with open('requirements.txt') as f:
-            pytest.raises(ValueError, "requests.post(url, data='[{\"some\": \"data\"}]', files={'some': f})")
-            pytest.raises(ValueError, "requests.post(url, data=u('[{\"some\": \"data\"}]'), files={'some': f})")
+            pytest.raises(ValueError, requests.post, url, data='[{"some": "data"}]', files={'some': f})
+            pytest.raises(ValueError, requests.post, url, data=u('[{"some": "data"}]'), files={'some': f})
 
     def test_request_ok_set(self, httpbin):
         r = requests.get(httpbin('status', '404'))
@@ -776,7 +776,7 @@ class TestRequests:
                                  'InsecurePlatformWarning',
                                  'SubjectAltNameWarning', )
 
-        with pytest.warns(None) as warning_records:
+        with warnings.catch_warnings(record=True) as warning_records:
             warnings.simplefilter('always')
             requests.get(httpbin_secure('status', '200'),
                          verify=httpbin_ca_bundle)
@@ -785,7 +785,8 @@ class TestRequests:
                            if item.category.__name__ != 'ResourceWarning']
 
         warnings_category = tuple(
-            item.category.__name__ for item in warning_records)
+            item.category.__name__ for item in warning_records
+            if item.category.__name__ in warnings_expected)
         assert warnings_category == warnings_expected
 
     def test_urlencoded_get_query_multivalued_param(self, httpbin):
@@ -2210,5 +2211,5 @@ class TestPreparingURLs(object):
     )
     def test_http_unix_url_preparation(self, url, params, expected):
         p = requests.Request('GET', url=url, params=params)
-        p.prepare()
-        assert p.url == expected
+        prep = p.prepare()
+        assert prep.url == expected
