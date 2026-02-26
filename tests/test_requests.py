@@ -150,16 +150,24 @@ class TestRequests:
         ('http+custom://example.com/path', {'key': 'val'}, 'http+custom://example.com/path?key=val'),
         ('HTTP+UNIX://%2Ftmp%2Ftest.sock/get', {'a': 'b'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'),
         ('http+unix://socket/path', {'a': 'b c'}, 'http+unix://socket/path?a=b+c'),
-        ('http+custom://example', {'q': 'foo&bar'}, 'http+custom://example/?q=foo%26bar'),
-        (u'http+custom://example', {u'emoji': u'🚀'}, 'http+custom://example/?emoji=%F0%9F%9A%80'),
+        ('http+custom://example', {'q': 'foo&bar'}, 'http+custom://example?q=foo%26bar'),
+        (u'http+custom://example', {u'emoji': u'🚀'}, 'http+custom://example?emoji=%F0%9F%9A%80'),
         ('Https+something://example.com/path', {'key': 'val'}, 'https+something://example.com/path?key=val'),
         ('HTTPS+V2://example.com/path', {'key': 'val'}, 'https+v2://example.com/path?key=val'),
         ('http+unix://%2Ftmp%2Ftest.sock/get', {'a': 'b c'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b+c'),
+        ('http+unix://path?v=1', {'a': 'b'}, 'http+unix://path?v=1&a=b'),
     ])
     def test_nonstandard_http_schemes_params(self, url, params, expected):
         """Ensures that parameters are correctly appended to non-standard schemes starting with http."""
         request = requests.Request('GET', url, params=params).prepare()
         assert request.url == expected
+
+    def test_nonstandard_scheme_query_string_merging(self):
+        """Ensures that query strings are correctly merged for non-standard schemes."""
+        url = 'http+unix://path?v=1'
+        params = {'a': 'b'}
+        request = requests.Request('GET', url, params=params).prepare()
+        assert request.url == 'http+unix://path?v=1&a=b'
 
     @pytest.mark.parametrize('scheme', ('http://', 'HTTP://', 'hTTp://', 'HttP://'))
     def test_mixed_case_scheme_acceptable(self, httpbin, scheme):

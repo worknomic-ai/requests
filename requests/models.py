@@ -390,7 +390,10 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
 
         # Bare domains aren't valid URLs.
         if not path:
-            path = '/'
+            if scheme.lower() in ('http', 'https'):
+                path = '/'
+            else:
+                path = ''
 
         if is_py2:
             if isinstance(scheme, str):
