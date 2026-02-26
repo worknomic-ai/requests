@@ -2200,3 +2200,15 @@ class TestPreparingURLs(object):
         p = requests.Request('GET', url=url)
         p.prepare()
         assert p.url == url
+
+    @pytest.mark.parametrize(
+        'url, params, expected',
+        (
+            (b"http+unix://%2Fvar%2Frun%2Fsocket/path", {'a': 'b'}, "http+unix://%2Fvar%2Frun%2Fsocket/path?a=b"),
+            (u"http+unix://%2Fvar%2Frun%2Fsocket/path", {'a': 'b'}, "http+unix://%2Fvar%2Frun%2Fsocket/path?a=b"),
+        )
+    )
+    def test_http_unix_url_preparation(self, url, params, expected):
+        p = requests.Request('GET', url=url, params=params)
+        p.prepare()
+        assert p.url == expected
