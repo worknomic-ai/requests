@@ -149,6 +149,9 @@ class TestRequests:
         ('http+unix://%2Ftmp%2Ftest.sock/get', {'a': 'b'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'),
         ('http+custom://example.com/path', {'key': 'val'}, 'http+custom://example.com/path?key=val'),
         ('HTTP+UNIX://%2Ftmp%2Ftest.sock/get', {'a': 'b'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'),
+        ('http+unix://socket/path', {'a': 'b c'}, 'http+unix://socket/path?a=b+c'),
+        ('http+custom://example', {'q': 'foo&bar'}, 'http+custom://example/?q=foo%26bar'),
+        (u'http+custom://example', {u'emoji': u'🚀'}, 'http+custom://example/?emoji=%F0%9F%9A%80'),
     ])
     def test_nonstandard_http_schemes_params(self, url, params, expected):
         """Ensures that parameters are correctly appended to non-standard schemes starting with http."""
