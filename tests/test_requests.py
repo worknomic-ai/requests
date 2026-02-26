@@ -145,12 +145,15 @@ class TestRequests:
         request = requests.Request('GET', ' http://example.com').prepare()
         assert request.url == 'http://example.com/'
 
-    def test_http_unix_params(self):
-        """Ensures that parameters are correctly appended to http+unix:// URLs."""
-        url = 'http+unix://%2Ftmp%2Ftest.sock/get'
-        params = {'a': 'b'}
+    @pytest.mark.parametrize('url, params, expected', [
+        ('http+unix://%2Ftmp%2Ftest.sock/get', {'a': 'b'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'),
+        ('http+custom://example.com/path', {'key': 'val'}, 'http+custom://example.com/path?key=val'),
+        ('HTTP+UNIX://%2Ftmp%2Ftest.sock/get', {'a': 'b'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'),
+    ])
+    def test_nonstandard_http_schemes_params(self, url, params, expected):
+        """Ensures that parameters are correctly appended to non-standard schemes starting with http."""
         request = requests.Request('GET', url, params=params).prepare()
-        assert request.url == 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'
+        assert request.url == expected
 
     @pytest.mark.parametrize('scheme', ('http://', 'HTTP://', 'hTTp://', 'HttP://'))
     def test_mixed_case_scheme_acceptable(self, httpbin, scheme):
@@ -2186,8 +2189,6 @@ class TestPreparingURLs(object):
     @pytest.mark.parametrize(
         'protocol, url',
         (
-            ("http+unix://", b"http+unix://%2Fvar%2Frun%2Fsocket/path"),
-            ("http+unix://", u"http+unix://%2Fvar%2Frun%2Fsocket/path"),
             ("mailto", b"mailto:user@example.org"),
             ("mailto", u"mailto:user@example.org"),
             ("data", b"data:SSDimaUgUHl0aG9uIQ=="),
