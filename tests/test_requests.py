@@ -151,6 +151,7 @@ class TestRequests:
         ('HTTP+UNIX://%2Ftmp%2Ftest.sock/get', {'a': 'b'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'),
         ('Https+something://example.com/path', {'key': 'val'}, 'https+something://example.com/path?key=val'),
         ('HTTPS+V2://example.com/path', {'key': 'val'}, 'https+v2://example.com/path?key=val'),
+        ('http+unix://%2Ftmp%2Ftest.sock/get', {'a': 'b c'}, 'http+unix://%2Ftmp%2Ftest.sock/get?a=b+c'),
     ])
     def test_nonstandard_http_schemes_params(self, url, params, expected):
         """Ensures that parameters are correctly appended to non-standard schemes starting with http."""
