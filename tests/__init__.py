@@ -17,7 +17,8 @@ try:
     else:
         from requests.packages.urllib3.exceptions import SNIMissingWarning
 except ImportError:
-    SNIMissingWarning = Warning
+    class SNIMissingWarning(Warning):
+        pass
 
 # urllib3 sets SNIMissingWarning to only go off once,
 # while this test suite requires it to always fire

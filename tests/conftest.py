@@ -15,10 +15,10 @@ def prepare_url(value):
 
 
 @pytest.fixture
-def httpbin(httpbin):
-    return prepare_url(httpbin)
+def httpbin(request):
+    return prepare_url(request.getfixturevalue("httpbin"))
 
 
 @pytest.fixture
-def httpbin_secure(httpbin_secure):
-    return prepare_url(httpbin_secure)
+def httpbin_secure(request):
+    return prepare_url(request.getfixturevalue("httpbin_secure"))
