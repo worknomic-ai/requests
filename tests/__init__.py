@@ -11,10 +11,13 @@ except ImportError:
 
 from requests.packages import urllib3 as urllib3_bundle
 
-if urllib3_package is urllib3_bundle:
-    from urllib3.exceptions import SNIMissingWarning
-else:
-    from requests.packages.urllib3.exceptions import SNIMissingWarning
+try:
+    if urllib3_package is urllib3_bundle:
+        from urllib3.exceptions import SNIMissingWarning
+    else:
+        from requests.packages.urllib3.exceptions import SNIMissingWarning
+except ImportError:
+    SNIMissingWarning = Warning
 
 # urllib3 sets SNIMissingWarning to only go off once,
 # while this test suite requires it to always fire

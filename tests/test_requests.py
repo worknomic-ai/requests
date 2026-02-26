@@ -2224,5 +2224,5 @@ class TestPreparingURLs(object):
     )
     def test_http_unix_url_preparation(self, url, params, expected):
         p = requests.Request('GET', url=url, params=params)
-        p.prepare()
-        assert p.url == expected
+        prep = p.prepare()
+        assert prep.url == expected
