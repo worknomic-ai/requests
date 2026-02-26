@@ -145,6 +145,13 @@ class TestRequests:
         request = requests.Request('GET', ' http://example.com').prepare()
         assert request.url == 'http://example.com/'
 
+    def test_http_unix_params(self):
+        """Ensures that parameters are correctly appended to http+unix:// URLs."""
+        url = 'http+unix://%2Ftmp%2Ftest.sock/get'
+        params = {'a': 'b'}
+        request = requests.Request('GET', url, params=params).prepare()
+        assert request.url == 'http+unix://%2Ftmp%2Ftest.sock/get?a=b'
+
     @pytest.mark.parametrize('scheme', ('http://', 'HTTP://', 'hTTp://', 'HttP://'))
     def test_mixed_case_scheme_acceptable(self, httpbin, scheme):
         s = requests.Session()
