@@ -389,7 +389,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
             netloc += ':' + str(port)
 
         # Bare domains aren't valid URLs.
-        if not path:
+        if not path and scheme.lower() in ('http', 'https'):
             path = '/'
 
         if is_py2:
